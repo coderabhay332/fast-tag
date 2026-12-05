@@ -2,6 +2,7 @@ import api from './api';
 
 export interface ProfileData {
   phone?: string;
+  vehicleNumber?: string;
   pancardNumber?: string;
   dateOfBirth?: string;
 }
@@ -12,6 +13,7 @@ export interface ProfileResponse {
     _id: string;
     userId: string;
     phone?: string;
+    vehicleNumber?: string;
     pancardNumber?: string;
     dateOfBirth?: string;
     createdAt: string;

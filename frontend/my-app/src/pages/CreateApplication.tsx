@@ -11,12 +11,10 @@ export default function CreateApplication() {
 	const app = useAppSelector(s => s.application);
 	const navigate = useNavigate();
 	const [vehicle, setVehicle] = useState('');
-	const [engineNumber, setEngineNumber] = useState('');
-	const [chasisNumber, setChasisNumber] = useState('');
 
 	const onSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		const res = await dispatch(createApplicationThunk({ vehicle, engineNumber, chasisNumber }));
+		const res = await dispatch(createApplicationThunk({ vehicle }));
 		if ((res as any).type?.endsWith('fulfilled')) {
 			const id = (res as any).payload?._id;
 			navigate(`/payment/${id}`);
@@ -30,8 +28,6 @@ export default function CreateApplication() {
 				<CardBody>
 					<form onSubmit={onSubmit} className="space-y-3">
 						<Input placeholder="Vehicle Number" value={vehicle} onChange={e=>setVehicle(e.target.value)} />
-						<Input placeholder="Engine Number" value={engineNumber} onChange={e=>setEngineNumber(e.target.value)} />
-						<Input placeholder="Chassis Number" value={chasisNumber} onChange={e=>setChasisNumber(e.target.value)} />
 						<Button disabled={app.loading}>{app.loading ? 'Submitting...' : 'Submit'}</Button>
 						{app.error && <p className="text-red-600 text-sm">{app.error}</p>}
 					</form>

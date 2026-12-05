@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../stores';
 import { getApplicationByIdThunk } from '../stores/slices/applicationSlice';
 import Card, { CardBody, CardHeader } from '../components/ui/Card';
@@ -11,6 +11,8 @@ export default function StatusPage() {
 	const { id } = useParams();
 	const dispatch = useAppDispatch();
 	const app = useAppSelector(s => s.application);
+	const location = useLocation();
+	const submitted = Boolean((location.state as { submitted?: boolean } | null)?.submitted);
 
 	useEffect(() => {
 		let timer: number | undefined;
@@ -23,7 +25,12 @@ export default function StatusPage() {
 	}, [id, dispatch]);
 
 	return (
-		<div className="max-w-xl mx-auto">
+		<div className="max-w-xl mx-auto space-y-4">
+			{submitted && (
+				<div role="status" className="rounded border border-green-300 bg-green-50 px-4 py-3 text-green-900">
+					Thank you! Your FASTag request has been received and is currently under review. Our team will contact you shortly.
+				</div>
+			)}
 			<Card>
 				<CardHeader>Application Status</CardHeader>
 				<CardBody>

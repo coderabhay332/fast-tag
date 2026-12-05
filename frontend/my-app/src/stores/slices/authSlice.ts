@@ -4,7 +4,7 @@ import api from '../../services/api';
 
 interface AuthState {
 	accessToken: string | null;
-	user: { id: string; email: string; role: 'USER' | 'ADMIN' } | null;
+	user: { id: string; phone: string; role: 'USER' | 'ADMIN' } | null;
 	loading: boolean;
 	error: string | null;
 }
@@ -19,13 +19,27 @@ const initialState: AuthState = (() => {
 
 export const loginThunk = createAsyncThunk(
 	'auth/login',
-	async (payload: { email: string; password: string }, { rejectWithValue }) => {
+	async (payload: { phone: string; password: string }, { rejectWithValue }) => {
 		try {
 			const res = await api.post('/users/login', payload);
 			// Assuming backend sets response structure: { data: { accessToken, refreshToken, user } }
 			return res.data?.data ?? res.data;
 		} catch (err: any) {
 			return rejectWithValue(err?.message || 'Login failed');
+		}
+	}
+);
+
+// Registers the user, then logs them in so they land inside the app instead of on the login page.
+export const registerThunk = createAsyncThunk(
+	'auth/register',
+	async (payload: { phone: string; password: string }, { rejectWithValue }) => {
+		try {
+			await api.post('/users/register', payload);
+			const res = await api.post('/users/login', payload);
+			return res.data?.data ?? res.data;
+		} catch (err: any) {
+			return rejectWithValue(err?.message || 'Registration failed');
 		}
 	}
 );
@@ -61,6 +75,22 @@ const authSlice = createSlice({
 			.addCase(loginThunk.rejected, (state, action: any) => {
 				state.loading = false;
 				state.error = action.payload || 'Login failed';
+			})
+			.addCase(registerThunk.pending, (state) => {
+				state.loading = true;
+				state.error = null;
+			})
+			.addCase(registerThunk.fulfilled, (state, action: PayloadAction<any>) => {
+				state.loading = false;
+				const accessToken = action.payload?.accessToken || action.payload?.token;
+				const user = action.payload?.user || null;
+				state.accessToken = accessToken;
+				state.user = user;
+				localStorage.setItem('auth', JSON.stringify({ accessToken, user }));
+			})
+			.addCase(registerThunk.rejected, (state, action: any) => {
+				state.loading = false;
+				state.error = action.payload || 'Registration failed';
 			})
 			.addCase(logoutThunk.fulfilled, (state) => {
 				state.accessToken = null;

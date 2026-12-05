@@ -5,10 +5,12 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card from '../components/ui/Card';
 import Container from '../components/Container';
+import { isValidVehicleNumber, normalizeVehicleNumber } from '../utils/validation';
 
 const Profile: React.FC = () => {
   const [formData, setFormData] = useState<ProfileData>({
     phone: '',
+    vehicleNumber: '',
     pancardNumber: '',
     dateOfBirth: '',
   });
@@ -27,6 +29,7 @@ const Profile: React.FC = () => {
         if (response.data) {
           setFormData({
             phone: response.data.phone || '',
+            vehicleNumber: response.data.vehicleNumber || '',
             pancardNumber: response.data.pancardNumber || '',
             dateOfBirth: response.data.dateOfBirth || '',
           });
@@ -46,14 +49,20 @@ const Profile: React.FC = () => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: name === 'vehicleNumber' ? normalizeVehicleNumber(value) : value
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setMessage(null);
+
+    if (formData.vehicleNumber && !isValidVehicleNumber(formData.vehicleNumber)) {
+      setMessage({ type: 'error', text: 'Enter a valid vehicle number, e.g. MH12AB1234' });
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await profileService.updateProfile(formData);
@@ -173,6 +182,22 @@ const Profile: React.FC = () => {
                     onChange={handleInputChange}
                     placeholder="Enter your phone number"
                     className="w-full"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="vehicleNumber" className="block text-sm font-medium text-gray-700 mb-1">
+                    Vehicle Number
+                  </label>
+                  <Input
+                    type="text"
+                    id="vehicleNumber"
+                    name="vehicleNumber"
+                    value={formData.vehicleNumber}
+                    onChange={handleInputChange}
+                    placeholder="e.g. MH12AB1234"
+                    className="w-full"
+                    maxLength={12}
                   />
                 </div>
 
