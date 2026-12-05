@@ -22,7 +22,7 @@ const initialState: ApplicationState = {
 
 export const createApplicationThunk = createAsyncThunk(
 	'application/create',
-	async (payload: { vehicle: string; engineNumber: string; chasisNumber: string }, { rejectWithValue }) => {
+	async (payload: { vehicle: string }, { rejectWithValue }) => {
 		try {
 			const res = await api.post('/applications/create', payload);
 			return res.data?.data || res.data;

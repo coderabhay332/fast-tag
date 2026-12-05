@@ -15,6 +15,8 @@ export default function VehicleDetails() {
 	const [pan, setPan] = useState<File | null>(null);
 	const [front, setFront] = useState<File | null>(null);
 	const [side, setSide] = useState<File | null>(null);
+	const [submitting, setSubmitting] = useState(false);
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const onSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -24,8 +26,20 @@ export default function VehicleDetails() {
 		if (rc) uploads.push(dispatch(uploadFileThunk({ id, type: 'rc', file: rc })) as any);
 		if (front) uploads.push(dispatch(uploadFileThunk({ id, type: 'vehicle-front', file: front })) as any);
 		if (side) uploads.push(dispatch(uploadFileThunk({ id, type: 'vehicle-side', file: side })) as any);
-		await Promise.all(uploads);
-		navigate(`/status/${id}`);
+		if (uploads.length === 0) {
+			setFormError('Select at least one file to upload');
+			return;
+		}
+		setFormError(null);
+		setSubmitting(true);
+		const results = await Promise.all(uploads);
+		setSubmitting(false);
+		// dispatch() resolves even when the thunk is rejected, so check each result.
+		if (results.some(r => r?.meta?.requestStatus === 'rejected')) {
+			setFormError('One or more files failed to upload. Please try again.');
+			return;
+		}
+		navigate(`/status/${id}`, { state: { submitted: true } });
 	};
 
 	return (
@@ -38,8 +52,8 @@ export default function VehicleDetails() {
 						<FileUploader label="RC" onChange={setRc} />
 						<FileUploader label="Vehicle Front" onChange={setFront} />
 						<FileUploader label="Vehicle Side" onChange={setSide} />
-						<Button>Submit</Button>
-						{app.error && <p className="text-red-600 text-sm">{app.error}</p>}
+						<Button disabled={submitting}>{submitting ? 'Uploading...' : 'Submit'}</Button>
+						{(formError || app.error) && <p className="text-red-600 text-sm">{formError || app.error}</p>}
 					</form>
 				</CardBody>
 			</Card>

@@ -1,11 +1,11 @@
 import api from './api';
 
-export const createApplication = (payload: { vehicle: string; engineNumber: string; chasisNumber: string }) =>
+export const createApplication = (payload: { vehicle: string }) =>
 	api.post('/applications/create', payload);
 
 export const getMyApplications = () => api.get('/applications/my-application');
 export const getApplicationById = (id: string) => api.get(`/applications/${id}`);
-export const updateApplication = (id: string, payload: Partial<{ vehicle: string; engineNumber: string; chasisNumber: string }>) =>
+export const updateApplication = (id: string, payload: Partial<{ vehicle: string }>) =>
 	api.put(`/applications/update/${id}`, payload);
 
 export const uploadPan = (id: string, file: File) => {
